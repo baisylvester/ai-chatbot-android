@@ -65,9 +65,10 @@ fun RegistrationScreen(onSignIn:(String)->Unit,onBack:()->Unit,viewModel:Registr
 }
 
 @Composable
-fun BootstrapScreen(onReady:(Boolean,Boolean)->Unit,viewModel:OnboardingViewModel=hiltViewModel()) {
+fun BootstrapScreen(onReady:()->Unit,viewModel:OnboardingViewModel=hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.ready){if(state.ready)onReady(state.connected,state.previouslyOnboarded)}
+    LaunchedEffect(state.ready){if(state.ready)onReady()}
+    Surface(modifier=Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background,contentColor=MaterialTheme.colorScheme.onBackground) {
     Column(Modifier.fillMaxSize().padding(28.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(20.dp,Alignment.CenterVertically)) {
         Text(stringResource(R.string.onboard_preparing),style=MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.onboard_preparing_body))
@@ -77,5 +78,6 @@ fun BootstrapScreen(onReady:(Boolean,Boolean)->Unit,viewModel:OnboardingViewMode
             Button(onClick=viewModel::prepare){Text(stringResource(R.string.onboard_retry))}
             TextButton(onClick={viewModel.signOut()}){Text(stringResource(R.string.settings_sign_out))}
         }
+    }
     }
 }

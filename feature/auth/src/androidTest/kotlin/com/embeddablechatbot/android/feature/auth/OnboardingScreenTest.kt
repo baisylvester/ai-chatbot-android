@@ -53,9 +53,18 @@ class OnboardingScreenTest {
     @Test fun setupErrorCanRetryWithoutSigningOutOrShowingAnEmptyInbox() {
         var ready=false;var failed=true
         val repo=object:OnboardingRepository{override suspend fun prepare():Outcome<Unit> = if(failed)Outcome.Err(AppError.Unavailable(null,"Account setup unavailable")) else Outcome.Ok(Unit)}
-        val mail=FakeMailRepository().apply{statusResult=Outcome.Ok(mailStatus(connected=false))}
-        val vm=OnboardingViewModel(repo,mail,FakeConfigRepository(),FakeAuthRepository(),FakePreferencesRepository())
-        compose.setContent{ChatbotTheme{BootstrapScreen({_,_->ready=true},vm)}}
+        val vm=OnboardingViewModel(repo,FakeAuthRepository(),FakePreferencesRepository())
+        compose.setContent{ChatbotTheme(ThemeChoice(mode=ThemeMode.Dark)){BootstrapScreen({ready=true},vm)}}
+        val heading=compose.onNodeWithText("Setting up your assistant").assertIsDisplayed().captureToImage().asAndroidBitmap()
+        var visiblePixels=0
+        for(y in 0 until heading.height)for(x in 0 until heading.width) {
+            val pixel=heading.getPixel(x,y)
+            if(android.graphics.Color.red(pixel)>170 && android.graphics.Color.green(pixel)>170 && android.graphics.Color.blue(pixel)>170)visiblePixels++
+        }
+        assertTrue("Setup heading is unreadable in dark mode",visiblePixels>heading.width*heading.height/100)
+        File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null),"onboarding-dark-error.png").outputStream().use {
+            compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG,100,it)
+        }
         compose.onNodeWithText("Account setup unavailable").assertIsDisplayed();failed=false
         compose.onNodeWithText("Try again").performClick();compose.waitUntil(5000){ready};assertTrue(ready)
     }

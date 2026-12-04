@@ -1,5 +1,7 @@
 # Native new-user onboarding
 
+Current flow (4 December 2026): Gmail connection is optional and is no longer part of required first-login setup. See [account access](REGISTRATION_AND_MAILBOX_ACCESS.md), the [user manual](MAIL_ASSISTANT_USER_MANUAL.pdf), and [release status](RELEASE_STATUS.md). The dated implementation and verification notes below describe earlier runs.
+
 Implemented on 19 November 2026 and deployed live on 20 November 2026. This document describes the current native flow and its validation limits.
 
 On 20 November the backend passed the production webpack build, OpenNext packaging, Wrangler dry run and five local Cloudflare runtime checks. After preview checks passed, Cloudflare Pages and the maintenance Worker were promoted live. The rebuilt APK migrated the existing PC URL to live HTTPS while preserving the signed-in account. Private-assistant setup, active Gmail status, Inbox reading and synthetic AI writing passed directly from the physical phone without ADB reverse. These checks did not create Gmail drafts, send email or modify mail. Confirmation redirect/SMTP configuration verification and a genuinely new signup-email test remain pending.

@@ -32,7 +32,7 @@ The live platform also needs the native API deployment and database migrations. 
 
 ## Verification
 
-Run `verify-genie.cmd` as your Windows user for an APK build, all Android unit tests, lint, and instrumentation APK compilation. It writes `codex-verification.log`. Connected UI tests require an ADB-connected device and `gradlew.bat connectedDebugAndroidTest`. Use a dedicated test mailbox for external sends or Trash approvals.
+Run `verify-genie.cmd` as your Windows user for an APK build, the pure Kotlin domain tests, all Android unit tests, lint, and instrumentation APK compilation. It writes `codex-verification.log` and returns the Gradle exit code. For automation, use `verify-genie.cmd --no-pause` to finish without waiting for a key press. Connected UI tests require an ADB-connected device and `gradlew.bat connectedDebugAndroidTest`. Use a dedicated test mailbox for external sends or Trash approvals.
 
 ## Physical-device verification — 19 November 2026
 

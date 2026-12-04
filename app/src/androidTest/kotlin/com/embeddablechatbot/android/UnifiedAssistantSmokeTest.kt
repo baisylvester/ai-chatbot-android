@@ -41,7 +41,7 @@ class UnifiedAssistantSmokeTest {
             assertTrue(account?.account?.email?.equals(args.getString("expectedEmail"), ignoreCase = true) == true)
             val id = UUID.randomUUID().toString()
             val repository = app.conversations()
-            assertTrue(repository.createConversation(id) is Outcome.Ok)
+            val created=repository.createConversation(id); assertTrue("Create conversation failed: "+(created as? Outcome.Err)?.error,created is Outcome.Ok)
             val tools = mutableListOf<SendEvent.Tool>()
             val response = repository.submitMessage(id, UUID.randomUUID().toString(), "Briefly explain how a rainbow forms. This is a general question; do not access email.", emailManager = false, stream = true) {
                 if (it is SendEvent.Tool) tools += it
@@ -68,12 +68,12 @@ class UnifiedAssistantSmokeTest {
             assertEquals(args.getString("expectedPlatformUrl"), app.config().config.value.platformUrl)
             val account = app.auth().authState.value as? AuthState.SignedIn
             assertTrue(account?.account?.email?.equals(args.getString("expectedEmail"), ignoreCase = true) == true)
-            assertTrue(app.onboarding().prepare() is Outcome.Ok)
+            val prepared=app.onboarding().prepare(); assertTrue("Account preparation failed: "+(prepared as? Outcome.Err)?.error,prepared is Outcome.Ok)
             val status = app.mail().status(app.config().config.value.chatbotId)
             assertTrue(status is Outcome.Ok && status.value.canUseMailTools)
             val repository = app.conversations()
             val id = UUID.randomUUID().toString()
-            assertTrue(repository.createConversation(id) is Outcome.Ok)
+            val created=repository.createConversation(id); assertTrue("Create conversation failed: "+(created as? Outcome.Err)?.error,created is Outcome.Ok)
 
             suspend fun ask(text: String): Pair<Turn, List<SendEvent.Tool>> {
                 val tools = mutableListOf<SendEvent.Tool>()
