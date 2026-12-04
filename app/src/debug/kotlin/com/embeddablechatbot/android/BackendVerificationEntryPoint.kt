@@ -23,4 +23,6 @@ interface BackendVerificationEntryPoint {
     fun inbox(): InboxRepository
     fun conversations(): ConversationRepository
     fun chatbots(): ChatbotRepository
+    fun preferences(): com.embeddablechatbot.android.core.domain.repository.PreferencesRepository
+    fun themeSync(): com.embeddablechatbot.android.core.domain.repository.ThemeSync
 }

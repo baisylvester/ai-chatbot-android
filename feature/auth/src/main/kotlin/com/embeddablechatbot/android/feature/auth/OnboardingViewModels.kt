@@ -61,10 +61,15 @@ class RegistrationViewModel @Inject constructor(private val registration: Regist
     }
 }
 
-data class BootstrapUiState(val busy:Boolean=true,val ready:Boolean=false,val connected:Boolean=false,val previouslyOnboarded:Boolean=false,val error:AppError?=null)
+data class BootstrapUiState(val busy:Boolean=true,val ready:Boolean=false,val error:AppError?=null)
 
+/** App access depends on the verified private account, never on a connected mailbox. */
 @HiltViewModel
-class OnboardingViewModel @Inject constructor(private val onboarding:OnboardingRepository,private val mail:MailRepository,private val config:ConfigRepository,private val auth:AuthRepository,private val preferences:PreferencesRepository) : ViewModel() {
+class OnboardingViewModel @Inject constructor(
+    private val onboarding:OnboardingRepository,
+    private val auth:AuthRepository,
+    private val preferences:PreferencesRepository,
+) : ViewModel() {
     private val mutable=MutableStateFlow(BootstrapUiState())
     val state=mutable.asStateFlow()
     init{prepare()}
@@ -72,23 +77,14 @@ class OnboardingViewModel @Inject constructor(private val onboarding:OnboardingR
         if(state.value.ready)return
         mutable.value=BootstrapUiState()
         viewModelScope.launch {
-            // Offline, an account already set up on this phone opens the app (and its saved mail) anyway.
-            suspend fun offlineReady(error:AppError):Boolean {
-                if(error !is AppError.Network)return false
-                val user=(auth.authState.value as? AuthState.SignedIn)?.account?.userId ?: return false
-                if(user !in preferences.preferences.first().onboardedAccounts)return false
-                mutable.value=BootstrapUiState(busy=false,ready=true,connected=false,previouslyOnboarded=true)
-                return true
-            }
             when(val prepared=onboarding.prepare()) {
-                is Outcome.Err -> if(!offlineReady(prepared.error))mutable.value=BootstrapUiState(busy=false,error=prepared.error)
-                is Outcome.Ok -> when(val status=mail.status(config.config.value.chatbotId)) {
-                    is Outcome.Err -> if(!offlineReady(status.error))mutable.value=BootstrapUiState(busy=false,error=status.error)
-                    is Outcome.Ok -> {
-                        val user=(auth.authState.value as? AuthState.SignedIn)?.account?.userId ?: return@launch
-                        val completed=user in preferences.preferences.first().onboardedAccounts
-                        mutable.value=BootstrapUiState(busy=false,ready=true,connected=status.value.connection?.status==ConnectionStatus.Active,previouslyOnboarded=completed)
-                    }
+                is Outcome.Ok -> mutable.value=BootstrapUiState(busy=false,ready=true)
+                is Outcome.Err -> {
+                    val user=(auth.authState.value as? AuthState.SignedIn)?.account?.userId
+                    val knownOffline=prepared.error is AppError.Network && user!=null &&
+                        user in preferences.preferences.first().onboardedAccounts
+                    mutable.value=if(knownOffline) BootstrapUiState(busy=false,ready=true)
+                        else BootstrapUiState(busy=false,error=prepared.error)
                 }
             }
         }

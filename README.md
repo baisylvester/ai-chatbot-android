@@ -1,6 +1,6 @@
 # Mail Assistant for Android
 
-The native mail home includes Gmail folders, search, message reading, a draft composer, AI writing/reply/summary/grammar/translation, and a searchable prompt library. See [reference coverage and remaining gaps](docs/GENIE_MAIL_PARITY.md). The native API was deployed on 20 November 2026. The physical-device Gmail Inbox and AI-writing checks passed directly against the live HTTPS service; the delivered APK does not require the PC backend. Fresh-account confirmation-email delivery and release signing remain unverified or incomplete.
+The native mail home includes Gmail folders, search, message reading, a draft composer, AI writing/reply/summary/grammar/translation, and a searchable prompt library. See [reference coverage and remaining gaps](docs/GENIE_MAIL_PARITY.md). The native API was deployed on 20 November 2026. The physical-device Gmail Inbox and AI-writing checks passed directly against the live HTTPS service; the delivered APK does not require the PC backend. Fresh-account confirmation-email delivery still needs a separate end-to-end check. Production and debug APKs were built and signature-verified on 4 December 2026; see [release status](docs/RELEASE_STATUS.md).
 
 Native Kotlin/Jetpack Compose client for the Embeddable Chatbot platform (`../../embeddable_chatbot`). It signs in with the platform's Supabase account, uses the private, cross-device `/api/v1/client` conversations, and lets owners/admins connect Gmail, ask the assistant about their mail, and explicitly approve or reject sends and Trash requests.
 
@@ -12,6 +12,10 @@ The assistant also uses the platform's live published knowledge base, shows its 
 - Module boundaries and key decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Native registration, email confirmation, automatic private assistant setup, and Gmail onboarding: [docs/NEW_USER_ONBOARDING.md](docs/NEW_USER_ONBOARDING.md)
 - Backend API reference: `embeddable_chatbot/docs/CLIENT_API.md` (sections "Endpoints" and "Native mail API")
+
+## User manual
+
+[Download the Android user manual (PDF)](docs/MAIL_ASSISTANT_USER_MANUAL.pdf) for installation, registration, email verification, mailbox connection, AI tools, email approvals and troubleshooting.
 
 ## Requirements
 

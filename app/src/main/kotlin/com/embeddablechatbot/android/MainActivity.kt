@@ -32,7 +32,6 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import com.embeddablechatbot.android.feature.auth.WelcomeScreen
 import com.embeddablechatbot.android.feature.auth.RegistrationScreen
 import com.embeddablechatbot.android.feature.auth.BootstrapScreen
-import com.embeddablechatbot.android.feature.mail.ConnectOnboardingScreen
 import com.embeddablechatbot.android.core.designsystem.ChatbotTheme
 import com.embeddablechatbot.android.core.designsystem.LoadingState
 import com.embeddablechatbot.android.core.domain.chat.MessageRules
@@ -77,6 +76,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object WelcomeRoute
 @Serializable data object RegisterRoute
 @Serializable data object BootstrapRoute
+// Retained so navigation state saved by earlier APKs restores safely.
 @Serializable data object ConnectOnboardingRoute
 @Serializable data object ConversationsRoute
 @Serializable data class AssistantRoute(val draft: String? = null)
@@ -258,8 +258,7 @@ private fun SignedInGraph(viewModel: MainViewModel) {
             when (request) {
                 NavRequest.OpenMail -> {
                     when {
-                        nav.currentDestination?.hasRoute<BootstrapRoute>() == true -> Unit
-                        nav.currentDestination?.hasRoute<ConnectOnboardingRoute>() == true -> viewModel.takeMailReturn()
+                        nav.currentDestination?.hasRoute<BootstrapRoute>() == true || nav.currentDestination?.hasRoute<ConnectOnboardingRoute>() == true -> Unit
                         else -> { viewModel.takeMailReturn(); nav.navigate(MailRoute) { launchSingleTop = true } }
                     }
                 }
@@ -270,14 +269,19 @@ private fun SignedInGraph(viewModel: MainViewModel) {
     }
     NavHost(nav, startDestination = BootstrapRoute) {
         composable<BootstrapRoute> {
-            BootstrapScreen(onReady = { connected, completed ->
-                if (viewModel.takeMailReturn()) nav.navigate(ConnectOnboardingRoute) { popUpTo(nav.graph.id) }
-                else if (connected || completed) viewModel.finishOnboarding()
-                else nav.navigate(ConnectOnboardingRoute) { popUpTo(nav.graph.id) }
+            BootstrapScreen(onReady = {
+                // A normal first login opens the app. Only an explicit mailbox OAuth return
+                // opens mailbox settings to complete the connection the user requested.
+                if (viewModel.takeMailReturn()) nav.navigate(MailRoute) { popUpTo(nav.graph.id) }
+                else viewModel.finishOnboarding()
             })
         }
         composable<ConnectOnboardingRoute> {
-            ConnectOnboardingScreen(onFinished = { viewModel.finishOnboarding() })
+            // Earlier APKs saved this destination. Resume account setup without launching OAuth.
+            BootstrapScreen(onReady = {
+                if (viewModel.takeMailReturn()) nav.navigate(MailRoute) { popUpTo(nav.graph.id) }
+                else viewModel.finishOnboarding()
+            })
         }
         composable<MailHomeRoute> {
             MailHubScreen(

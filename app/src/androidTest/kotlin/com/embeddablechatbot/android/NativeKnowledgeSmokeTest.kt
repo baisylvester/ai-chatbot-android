@@ -32,7 +32,7 @@ class NativeKnowledgeSmokeTest {
             if(preview!=null){require(preview=="https://native-knowledge-review-ai-chatbot.ai-edu-web.workers.dev");app.config().update(original.copy(platformUrl=preview))}
             try {
                 assertEquals(args.getString("expectedPlatformUrl"),app.config().config.value.platformUrl)
-                assertTrue(app.onboarding().prepare() is Outcome.Ok)
+                val prepared=app.onboarding().prepare(); assertTrue("Account preparation failed: "+(prepared as? Outcome.Err)?.error,prepared is Outcome.Ok)
                 val ownId=app.config().config.value.chatbotId
                 val sourceId=requireNotNull(args.getString("expectedKnowledgeChatbotId"))
                 assertNotEquals("Private conversation identity must be preserved",sourceId,ownId)

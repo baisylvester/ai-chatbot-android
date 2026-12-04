@@ -11,3 +11,4 @@ build/
 *.keystore
 keystore.properties
 .kotlin/
+/codex-verification.log
